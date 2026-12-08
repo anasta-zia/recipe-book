@@ -8,6 +8,25 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Рецептурник" />
   <title>Рецептурник — Книга рецептов и меню</title>
+  <link rel="manifest" href="manifest.json" />
+  <link id="favicon-link" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%23c2410c'/%3E%3Crect x='116' y='104' width='280' height='304' rx='28' fill='%23fff7ed'/%3E%3Cpath d='M168 176h176M168 236h176M168 296h112' stroke='%23c2410c' stroke-width='26' stroke-linecap='round'/%3E%3Ccircle cx='344' cy='336' r='54' fill='%2315803d'/%3E%3Cpath d='M322 336l15 15 29-31' stroke='%23ffffff' stroke-width='20' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E" />
+  <link id="apple-icon-link" rel="apple-touch-icon" sizes="180x180" href="" />
+  <script>
+    (function setupIosIcon() {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#c2410c"/><rect x="116" y="104" width="280" height="304" rx="28" fill="#fff7ed"/><path d="M168 176h176M168 236h176M168 296h112" stroke="#c2410c" stroke-width="26" stroke-linecap="round"/><circle cx="344" cy="336" r="54" fill="#15803d"/><path d="M322 336l15 15 29-31" stroke="#ffffff" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>`;
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = 180;
+        canvas.height = 180;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, 180, 180);
+        const link = document.getElementById('apple-icon-link');
+        if (link) link.href = canvas.toDataURL('image/png');
+      };
+      img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    })();
+  </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
