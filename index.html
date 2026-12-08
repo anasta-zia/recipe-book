@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#1f2937" />
+  <meta name="theme-color" content="#c2410c" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Рецептурник" />
@@ -39,6 +39,8 @@
       --accent-soft: #ffedd5;
       --ok: #15803d;
       --ok-soft: #dcfce7;
+      --err: #b91c1c;
+      --err-soft: #fee2e2;
       --border: #e5e0d8;
       --radius: 16px;
       --shadow: 0 4px 18px rgba(28, 25, 23, 0.06);
@@ -55,6 +57,71 @@
       line-height: 1.45;
     }
 
+    .auth-shell {
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 24px 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .auth-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .auth-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 1.25rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--surface-2);
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      gap: 4px;
+    }
+
+    .auth-tab {
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 10px;
+      border-radius: 9px;
+      font-size: 0.88rem;
+    }
+
+    .auth-tab.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+    }
+
+    .app-shell { display: none; }
+    .app-shell.active { display: block; }
+
     header {
       position: sticky;
       top: 0;
@@ -66,7 +133,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 12px;
     }
 
     h1 {
@@ -77,8 +144,12 @@
     }
 
     .sub {
-      font-size: 0.75rem;
+      font-size: 0.76rem;
       color: var(--muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 220px;
     }
 
     main {
@@ -148,28 +219,25 @@
     }
 
     button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
 
-    .btn-primary {
-      background: var(--accent);
-      color: #fff;
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-secondary { background: var(--surface-2); color: var(--text); }
+    .btn-ghost { background: transparent; color: var(--muted); padding: 6px 10px; }
+    .btn-sm { padding: 7px 11px; font-size: 0.82rem; border-radius: 10px; }
+
+    .status-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 0.84rem;
+      display: none;
     }
 
-    .btn-secondary {
-      background: var(--surface-2);
-      color: var(--text);
-    }
-
-    .btn-ghost {
-      background: transparent;
-      color: var(--muted);
-      padding: 6px 10px;
-    }
-
-    .btn-sm {
-      padding: 7px 11px;
-      font-size: 0.82rem;
-      border-radius: 10px;
-    }
+    .status-box.show { display: block; }
+    .status-box.ok { background: var(--ok-soft); color: var(--ok); }
+    .status-box.err { background: var(--err-soft); color: var(--err); }
+    .status-box.info { background: var(--surface-2); color: var(--text); }
 
     .badge {
       display: inline-block;
@@ -181,10 +249,7 @@
       color: var(--accent);
     }
 
-    .badge-ok {
-      background: var(--ok-soft);
-      color: var(--ok);
-    }
+    .badge-ok { background: var(--ok-soft); color: var(--ok); }
 
     .recipe-grid {
       display: grid;
@@ -208,11 +273,7 @@
       gap: 10px;
     }
 
-    .recipe-title {
-      font-size: 1.05rem;
-      font-weight: 700;
-      margin: 4px 0;
-    }
+    .recipe-title { font-size: 1.05rem; font-weight: 700; margin: 4px 0; }
 
     .step-box {
       border: 1px solid var(--border);
@@ -247,12 +308,7 @@
       text-decoration: line-through;
     }
 
-    .pill-btn {
-      padding: 5px 10px;
-      font-size: 0.78rem;
-      border-radius: 999px;
-    }
-
+    .pill-btn { padding: 5px 10px; font-size: 0.78rem; border-radius: 999px; }
     .pill-have { background: var(--ok-soft); color: var(--ok); }
     .pill-buy { background: var(--accent-soft); color: var(--accent); }
 
@@ -331,11 +387,7 @@
       margin-bottom: 14px;
     }
 
-    .cook-step-text {
-      font-size: 1.12rem;
-      line-height: 1.55;
-      margin-top: 6px;
-    }
+    .cook-step-text { font-size: 1.12rem; line-height: 1.55; margin-top: 6px; }
 
     .timer-chip {
       display: inline-flex;
@@ -358,250 +410,238 @@
   </style>
 </head>
 <body>
-  <header>
-    <div>
-      <h1>Рецептурник</h1>
-      <div class="sub" id="sync-status">Локальный режим · данные в браузере</div>
-    </div>
-    <div class="row" style="gap:6px;">
-      <button class="btn-secondary btn-sm" onclick="openCloudModal()">☁️ Аккаунт</button>
-      <button class="btn-primary btn-sm" onclick="openRecipeModal()">+ Рецепт</button>
-    </div>
-  </header>
-
-  <main>
-    <!-- ВКЛАДКА 1: БИБЛИОТЕКА -->
-    <section id="view-recipes" class="view active">
-      <div class="card">
-        <div class="row">
-          <input id="search-input" type="search" placeholder="Поиск по названию или ингредиенту..." oninput="renderRecipes()" />
-          <select id="category-filter" style="max-width: 190px;" onchange="renderRecipes()">
-            <option value="">Все категории</option>
-            <option value="Завтрак">Завтрак</option>
-            <option value="Обед">Обед</option>
-            <option value="Ужин">Ужин</option>
-            <option value="Выпечка и десерты">Выпечка и десерты</option>
-            <option value="Закуски и салаты">Закуски и салаты</option>
-          </select>
+  <!-- ЭКРАН 1: ВХОД И РЕГИСТРАЦИЯ -->
+  <section id="auth-screen" class="auth-shell">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="auth-logo">🍳</div>
+        <div>
+          <h1 style="font-size:1.3rem;">Рецептурник</h1>
+          <div class="hint" style="margin:0;">Войдите или создайте аккаунт для доступа к рецептам</div>
         </div>
       </div>
-      <div id="recipes-list" class="recipe-grid"></div>
-    </section>
 
-    <!-- ВКЛАДКА 2: КАЛЕНДАРЬ ПЛАНИРОВАНИЯ -->
-    <section id="view-calendar" class="view">
-      <div class="card">
-        <h2 style="margin:0 0 10px; font-size:1.05rem;">Запланировать блюдо</h2>
+      <div class="auth-tabs">
+        <button id="tab-login" type="button" class="auth-tab active" onclick="setAuthMode('login')">Вход</button>
+        <button id="tab-register" type="button" class="auth-tab" onclick="setAuthMode('register')">Регистрация</button>
+      </div>
+
+      <form id="auth-form" onsubmit="handleAuthSubmit(event)">
         <div class="field">
-          <label for="plan-date">Дата</label>
-          <input id="plan-date" type="date" />
+          <label for="auth-email">Электронная почта</label>
+          <input id="auth-email" type="email" autocomplete="email" required placeholder="name@example.com" />
         </div>
-        <div class="row" style="margin-bottom: 12px;">
-          <div style="flex:1; min-width:140px;">
-            <label for="plan-meal">Приём пищи</label>
-            <select id="plan-meal">
+        <div class="field">
+          <label for="auth-password">Пароль</label>
+          <input id="auth-password" type="password" autocomplete="current-password" required minlength="6" placeholder="Минимум 6 символов" />
+        </div>
+        <button id="auth-submit-btn" type="submit" class="btn-primary" style="width:100%;">Войти</button>
+      </form>
+
+      <button type="button" class="btn-secondary btn-sm" style="width:100%; margin-top:10px;" onclick="handleMagicLink()">
+        Войти по ссылке на почту (без пароля)
+      </button>
+
+      <div id="auth-status" class="status-box" role="status"></div>
+    </div>
+  </section>
+
+  <!-- ОСНОВНОЕ ПРИЛОЖЕНИЕ (ПОСЛЕ АВТОРИЗАЦИИ) -->
+  <div id="app-screen" class="app-shell">
+    <header>
+      <div style="min-width:0;">
+        <h1>Рецептурник</h1>
+        <div class="sub" id="sync-status">Синхронизация...</div>
+      </div>
+      <div class="row" style="gap:8px; flex-shrink:0;">
+        <button class="btn-primary btn-sm" onclick="openRecipeModal()">+ Рецепт</button>
+        <button class="btn-secondary btn-sm" onclick="signOutAccount()">Выйти</button>
+      </div>
+    </header>
+
+    <main>
+      <!-- ВКЛАДКА 1: БИБЛИОТЕКА -->
+      <section id="view-recipes" class="view active">
+        <div class="card">
+          <div class="row">
+            <input id="search-input" type="search" placeholder="Поиск по названию или ингредиенту..." oninput="renderRecipes()" />
+            <select id="category-filter" style="max-width: 190px;" onchange="renderRecipes()">
+              <option value="">Все категории</option>
+              <option value="Завтрак">Завтрак</option>
+              <option value="Обед">Обед</option>
+              <option value="Ужин">Ужин</option>
+              <option value="Выпечка и десерты">Выпечка и десерты</option>
+              <option value="Закуски и салаты">Закуски и салаты</option>
+            </select>
+          </div>
+        </div>
+        <div id="recipes-list" class="recipe-grid"></div>
+      </section>
+
+      <!-- ВКЛАДКА 2: КАЛЕНДАРЬ ПЛАНИРОВАНИЯ -->
+      <section id="view-calendar" class="view">
+        <div class="card">
+          <h2 style="margin:0 0 10px; font-size:1.05rem;">Запланировать блюдо</h2>
+          <div class="field">
+            <label for="plan-date">Дата</label>
+            <input id="plan-date" type="date" />
+          </div>
+          <div class="row" style="margin-bottom: 12px;">
+            <div style="flex:1; min-width:140px;">
+              <label for="plan-meal">Приём пищи</label>
+              <select id="plan-meal">
+                <option value="Завтрак">Завтрак</option>
+                <option value="Обед">Обед</option>
+                <option value="Ужин" selected>Ужин</option>
+                <option value="Перекус / Десерт">Перекус / Десерт</option>
+              </select>
+            </div>
+            <div style="width:110px;">
+              <label for="plan-servings">Порций</label>
+              <input id="plan-servings" type="number" min="1" max="20" value="2" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="plan-recipe">Рецепт из библиотеки</label>
+            <select id="plan-recipe"></select>
+          </div>
+          <button class="btn-primary" style="width:100%;" onclick="addPlanItem()">Добавить в календарь</button>
+        </div>
+        <div id="calendar-list"></div>
+      </section>
+
+      <!-- ВКЛАДКА 3: КЛАДОВАЯ -->
+      <section id="view-pantry" class="view">
+        <div class="card">
+          <h2 style="margin:0 0 6px; font-size:1.05rem;">Кладовая («Уже есть дома»)</h2>
+          <p class="hint" style="margin-top:0;">
+            Продукты из этого списка при сборке плана автоматически отмечаются как <b>«Есть дома»</b> в списке покупок.
+          </p>
+          <div class="row">
+            <input id="pantry-input" type="text" placeholder="Например: оливковое масло, соль, чеснок..." onkeydown="if(event.key==='Enter') addPantryItem()" />
+            <button class="btn-primary btn-sm" onclick="addPantryItem()">Добавить</button>
+          </div>
+        </div>
+        <div id="pantry-list" class="card"></div>
+      </section>
+
+      <!-- ВКЛАДКА 4: СПИСОК ПОКУПОК -->
+      <section id="view-shop" class="view">
+        <div class="card">
+          <div class="row-between" style="margin-bottom: 10px;">
+            <div>
+              <h2 style="margin:0; font-size:1.05rem;">Продукты к плану</h2>
+              <div class="hint">Отмечайте, что уже есть дома, и что куплено</div>
+            </div>
+            <div class="row">
+              <button class="btn-secondary btn-sm" onclick="syncShopFromPlans(true)">Собрать из плана</button>
+              <button class="btn-secondary btn-sm" onclick="clearCheckedShop()">Убрать купленное</button>
+            </div>
+          </div>
+          <div class="row">
+            <input id="manual-shop-input" type="text" placeholder="Добавить продукт вручную..." onkeydown="if(event.key==='Enter') addManualShop()" />
+            <button class="btn-secondary btn-sm" onclick="addManualShop()">Добавить</button>
+          </div>
+        </div>
+        <div id="shop-list" class="card"></div>
+      </section>
+
+      <!-- ВКЛАДКА 5: ИМПОРТ -->
+      <section id="view-import" class="view">
+        <div class="card">
+          <h2 style="margin:0 0 6px; font-size:1.05rem;">Импорт рецепта (в т.ч. с RussianFood)</h2>
+          <p class="hint" style="margin-top:0;">
+            Вставьте ссылку на рецепт или скопируйте текст рецепта со страницы в поле ниже.
+          </p>
+          <div class="field">
+            <label for="import-url">Ссылка на рецепт</label>
+            <div class="row">
+              <input id="import-url" type="url" placeholder="https://www.russianfood.com/recipes/..." />
+              <button class="btn-secondary btn-sm" onclick="tryFetchUrl()">Загрузить</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="import-raw">Или вставьте текст рецепта</label>
+            <textarea id="import-raw" placeholder="Название&#10;Ингредиенты:&#10;Творог — 400 г&#10;Шаги приготовления:&#10;1. Смешать и жарить 5 минут."></textarea>
+          </div>
+          <button class="btn-primary" onclick="parseRawRecipe()">Разобрать и открыть редактор</button>
+          <div id="import-status" class="hint" style="margin-top:10px;"></div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ПРОСМОТР РЕЦЕПТА -->
+    <div id="detail-modal" class="modal-backdrop" onclick="if(event.target===this) closeDetailModal()">
+      <div class="modal" id="detail-content"></div>
+    </div>
+
+    <!-- СОЗДАНИЕ / РЕДАКТИРОВАНИЕ РЕЦЕПТА -->
+    <div id="edit-modal" class="modal-backdrop" onclick="if(event.target===this) closeRecipeModal()">
+      <div class="modal">
+        <div class="row-between" style="margin-bottom:12px;">
+          <h2 id="edit-modal-title" style="margin:0; font-size:1.1rem;">Новый рецепт</h2>
+          <button class="btn-ghost" onclick="closeRecipeModal()">Закрыть</button>
+        </div>
+        <input type="hidden" id="edit-id" />
+        <div class="field">
+          <label for="edit-title">Название блюда</label>
+          <input id="edit-title" type="text" placeholder="Например, Паста с томатами и базиликом" />
+        </div>
+        <div class="row" style="margin-bottom:12px;">
+          <div style="flex:1; min-width:150px;">
+            <label for="edit-category">Категория</label>
+            <select id="edit-category">
               <option value="Завтрак">Завтрак</option>
               <option value="Обед">Обед</option>
               <option value="Ужин" selected>Ужин</option>
-              <option value="Перекус / Десерт">Перекус / Десерт</option>
+              <option value="Выпечка и десерты">Выпечка и десерты</option>
+              <option value="Закуски и салаты">Закуски и салаты</option>
             </select>
           </div>
-          <div style="width:110px;">
-            <label for="plan-servings">Порций</label>
-            <input id="plan-servings" type="number" min="1" max="20" value="2" />
+          <div style="width:120px;">
+            <label for="edit-servings">Порций</label>
+            <input id="edit-servings" type="number" min="1" max="30" value="2" />
           </div>
         </div>
         <div class="field">
-          <label for="plan-recipe">Рецепт из библиотеки</label>
-          <select id="plan-recipe"></select>
-        </div>
-        <button class="btn-primary" style="width:100%;" onclick="addPlanItem()">Добавить в календарь</button>
-      </div>
-      <div id="calendar-list"></div>
-    </section>
-
-    <!-- ВКЛАДКА 3: КЛАДОВАЯ -->
-    <section id="view-pantry" class="view">
-      <div class="card">
-        <h2 style="margin:0 0 6px; font-size:1.05rem;">Кладовая («Уже есть дома»)</h2>
-        <p class="hint" style="margin-top:0;">
-          Продукты из этого списка при сборке плана автоматически отмечаются как <b>«Есть дома»</b> в списке покупок.
-        </p>
-        <div class="row">
-          <input id="pantry-input" type="text" placeholder="Например: оливковое масло, соль, чеснок..." onkeydown="if(event.key==='Enter') addPantryItem()" />
-          <button class="btn-primary btn-sm" onclick="addPantryItem()">Добавить</button>
-        </div>
-      </div>
-      <div id="pantry-list" class="card"></div>
-    </section>
-
-    <!-- ВКЛАДКА 4: СПИСОК ПОКУПОК -->
-    <section id="view-shop" class="view">
-      <div class="card">
-        <div class="row-between" style="margin-bottom: 10px;">
-          <div>
-            <h2 style="margin:0; font-size:1.05rem;">Продукты к плану</h2>
-            <div class="hint">Отмечайте, что уже есть дома, и что куплено</div>
-          </div>
-          <div class="row">
-            <button class="btn-secondary btn-sm" onclick="syncShopFromPlans(true)">Собрать из плана</button>
-            <button class="btn-secondary btn-sm" onclick="clearCheckedShop()">Убрать купленное</button>
-          </div>
-        </div>
-        <div class="row">
-          <input id="manual-shop-input" type="text" placeholder="Добавить продукт вручную..." onkeydown="if(event.key==='Enter') addManualShop()" />
-          <button class="btn-secondary btn-sm" onclick="addManualShop()">Добавить</button>
-        </div>
-      </div>
-      <div id="shop-list" class="card"></div>
-    </section>
-
-    <!-- ВКЛАДКА 5: ИМПОРТ -->
-    <section id="view-import" class="view">
-      <div class="card">
-        <h2 style="margin:0 0 6px; font-size:1.05rem;">Импорт рецепта (в т.ч. с RussianFood)</h2>
-        <p class="hint" style="margin-top:0;">
-          Вставьте ссылку на рецепт или скопируйте текст рецепта со страницы в поле ниже.
-        </p>
-        <div class="field">
-          <label for="import-url">Ссылка на рецепт</label>
-          <div class="row">
-            <input id="import-url" type="url" placeholder="https://www.russianfood.com/recipes/..." />
-            <button class="btn-secondary btn-sm" onclick="tryFetchUrl()">Загрузить</button>
-          </div>
+          <label for="edit-ingredients">Ингредиенты (по одному на строку: название — количество)</label>
+          <textarea id="edit-ingredients" placeholder="Куриное филе — 400 г&#10;Сливки 20% — 150 мл"></textarea>
         </div>
         <div class="field">
-          <label for="import-raw">Или вставьте текст рецепта</label>
-          <textarea id="import-raw" placeholder="Название&#10;Ингредиенты:&#10;Творог — 400 г&#10;Шаги приготовления:&#10;1. Смешать и жарить 5 минут."></textarea>
+          <label>Шаги приготовления и фото</label>
+          <div id="edit-steps-container"></div>
+          <button class="btn-secondary btn-sm" type="button" onclick="addStepRow()">+ Добавить шаг</button>
         </div>
-        <button class="btn-primary" onclick="parseRawRecipe()">Разобрать и открыть редактор</button>
-        <div id="import-status" class="hint" style="margin-top:10px;"></div>
-      </div>
-    </section>
-  </main>
-
-  <!-- ПРОСМОТР РЕЦЕПТА -->
-  <div id="detail-modal" class="modal-backdrop" onclick="if(event.target===this) closeDetailModal()">
-    <div class="modal" id="detail-content"></div>
-  </div>
-
-  <!-- СОЗДАНИЕ / РЕДАКТИРОВАНИЕ РЕЦЕПТА -->
-  <div id="edit-modal" class="modal-backdrop" onclick="if(event.target===this) closeRecipeModal()">
-    <div class="modal">
-      <div class="row-between" style="margin-bottom:12px;">
-        <h2 id="edit-modal-title" style="margin:0; font-size:1.1rem;">Новый рецепт</h2>
-        <button class="btn-ghost" onclick="closeRecipeModal()">Закрыть</button>
-      </div>
-      <input type="hidden" id="edit-id" />
-      <div class="field">
-        <label for="edit-title">Название блюда</label>
-        <input id="edit-title" type="text" placeholder="Например, Паста с томатами и базиликом" />
-      </div>
-      <div class="row" style="margin-bottom:12px;">
-        <div style="flex:1; min-width:150px;">
-          <label for="edit-category">Категория</label>
-          <select id="edit-category">
-            <option value="Завтрак">Завтрак</option>
-            <option value="Обед">Обед</option>
-            <option value="Ужин" selected>Ужин</option>
-            <option value="Выпечка и десерты">Выпечка и десерты</option>
-            <option value="Закуски и салаты">Закуски и салаты</option>
-          </select>
+        <div class="row" style="margin-top:16px;">
+          <button class="btn-primary" style="flex:1;" onclick="saveRecipe()">Сохранить рецепт</button>
+          <button class="btn-secondary" onclick="closeRecipeModal()">Отмена</button>
         </div>
-        <div style="width:120px;">
-          <label for="edit-servings">Порций</label>
-          <input id="edit-servings" type="number" min="1" max="30" value="2" />
-        </div>
-      </div>
-      <div class="field">
-        <label for="edit-ingredients">Ингредиенты (по одному на строку: название — количество)</label>
-        <textarea id="edit-ingredients" placeholder="Куриное филе — 400 г&#10;Сливки 20% — 150 мл"></textarea>
-      </div>
-      <div class="field">
-        <label>Шаги приготовления и фото</label>
-        <div id="edit-steps-container"></div>
-        <button class="btn-secondary btn-sm" type="button" onclick="addStepRow()">+ Добавить шаг</button>
-      </div>
-      <div class="row" style="margin-top:16px;">
-        <button class="btn-primary" style="flex:1;" onclick="saveRecipe()">Сохранить рецепт</button>
-        <button class="btn-secondary" onclick="closeRecipeModal()">Отмена</button>
       </div>
     </div>
-  </div>
 
-  <!-- ОБЛАКО SUPABASE И ВХОД -->
-  <div id="cloud-modal" class="modal-backdrop" onclick="if(event.target===this) closeCloudModal()">
-    <div class="modal">
-      <div class="row-between" style="margin-bottom:12px;">
-        <h2 style="margin:0; font-size:1.1rem;">Синхронизация через Supabase</h2>
-        <button class="btn-ghost" onclick="closeCloudModal()">Закрыть</button>
-      </div>
-      <div class="field">
-        <label for="sb-url">Supabase Project URL</label>
-        <input id="sb-url" type="url" placeholder="https://xxxx.supabase.co" />
-      </div>
-      <div class="field">
-        <label for="sb-key">Supabase Anon / Publishable Key</label>
-        <input id="sb-key" type="text" placeholder="eyJhbGciOi..." />
-      </div>
-      <button class="btn-secondary btn-sm" style="margin-bottom:14px;" onclick="saveSupabaseConfig()">Сохранить ключи</button>
-
-      <hr style="border:none; border-top:1px solid var(--border); margin:12px 0;" />
-
-      <div id="auth-logged-out">
-        <div class="field">
-          <label for="auth-email">Email для входа</label>
-          <input id="auth-email" type="email" placeholder="you@example.com" />
+    <!-- РЕЖИМ ГОТОВКИ НА КУХНЕ -->
+    <div id="cook-overlay" class="cook-overlay">
+      <div class="row-between" style="margin-bottom: 12px;">
+        <div>
+          <span class="badge">РЕЖИМ ГОТОВКИ</span>
+          <div id="cook-wake-status" class="cook-hint" style="margin-top:4px;"></div>
         </div>
-        <div class="field">
-          <label for="auth-password">Пароль (или оставьте пустым для Magic Link)</label>
-          <input id="auth-password" type="password" placeholder="••••••••" />
-        </div>
-        <div class="row">
-          <button class="btn-primary btn-sm" onclick="signInWithPassword()">Войти</button>
-          <button class="btn-secondary btn-sm" onclick="signUpWithPassword()">Регистрация</button>
-          <button class="btn-secondary btn-sm" onclick="sendMagicLink()">Ссылка на почту</button>
-        </div>
+        <button class="btn-secondary btn-sm" onclick="closeCookMode()">Выйти</button>
       </div>
-
-      <div id="auth-logged-in" style="display:none;">
-        <p style="margin:0 0 10px;">Вы вошли как: <strong id="auth-user-email"></strong></p>
-        <div class="row">
-          <button class="btn-primary btn-sm" onclick="pullFromCloud()">Загрузить из облака</button>
-          <button class="btn-secondary btn-sm" onclick="pushAllToCloud()">Выгрузить всё в облако</button>
-          <button class="btn-ghost btn-sm" onclick="signOutCloud()">Выйти</button>
-        </div>
-      </div>
-
-      <div id="cloud-msg" class="hint" style="margin-top:12px;"></div>
+      <div id="cook-body"></div>
     </div>
-  </div>
 
-  <!-- РЕЖИМ ГОТОВКИ НА КУХНЕ -->
-  <div id="cook-overlay" class="cook-overlay">
-    <div class="row-between" style="margin-bottom: 12px;">
-      <div>
-        <span class="badge">РЕЖИМ ГОТОВКИ</span>
-        <div id="cook-wake-status" class="cook-hint" style="margin-top:4px;"></div>
-      </div>
-      <button class="btn-secondary btn-sm" onclick="closeCookMode()">Выйти</button>
-    </div>
-    <div id="cook-body"></div>
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-view="recipes" onclick="switchView('recipes', this)"><span>📖</span><span>Рецепты</span></button>
+      <button class="nav-btn" data-view="calendar" onclick="switchView('calendar', this)"><span>📅</span><span>План</span></button>
+      <button class="nav-btn" data-view="pantry" onclick="switchView('pantry', this)"><span>🫙</span><span>Кладовая</span></button>
+      <button class="nav-btn" data-view="shop" onclick="switchView('shop', this)"><span>🛒</span><span>Покупки</span></button>
+      <button class="nav-btn" data-view="import" onclick="switchView('import', this)"><span>📥</span><span>Импорт</span></button>
+    </nav>
   </div>
-
-  <nav class="bottom-nav">
-    <button class="nav-btn active" data-view="recipes" onclick="switchView('recipes', this)"><span>📖</span><span>Рецепты</span></button>
-    <button class="nav-btn" data-view="calendar" onclick="switchView('calendar', this)"><span>📅</span><span>План</span></button>
-    <button class="nav-btn" data-view="pantry" onclick="switchView('pantry', this)"><span>🫙</span><span>Кладовая</span></button>
-    <button class="nav-btn" data-view="shop" onclick="switchView('shop', this)"><span>🛒</span><span>Покупки</span></button>
-    <button class="nav-btn" data-view="import" onclick="switchView('import', this)"><span>📥</span><span>Импорт</span></button>
-  </nav>
 
   <script>
-    const STORAGE_KEY = 'recipe_pwa_state_v3';
-    const SB_CFG_KEY = 'recipe_pwa_sb_cfg_v1';
-
-    // Можно вписать ключи сразу сюда или задать через окно «☁️ Аккаунт»
+    const STORAGE_KEY = 'recipe_pwa_state_v4';
     const DEFAULT_SUPABASE_URL = 'https://yxdgdssfhbqttcqwutwn.supabase.co';
     const DEFAULT_SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl4ZGdkc3NmaGJxdHRjcXd1dHduIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY3MDk4NzksImV4cCI6MjExMjI4NTg3OX0.MZHmQ8V4soX7eUPmBfq44UFrXkLDz9RZ_rSqnVt4gp4';
 
@@ -634,6 +674,7 @@
     let state = loadState();
     let sbClient = null;
     let currentUser = null;
+    let authMode = 'login';
 
     let activeCookRecipeId = null;
     let cookCheckedIngs = new Set();
@@ -661,129 +702,169 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
-    // --- SUPABASE СИНХРОНИЗАЦИЯ ---
-    function getSupabaseConfig() {
-      try {
-        const saved = JSON.parse(localStorage.getItem(SB_CFG_KEY) || '{}');
-        return {
-          url: (saved.url || DEFAULT_SUPABASE_URL || '').trim(),
-          key: (saved.key || DEFAULT_SUPABASE_ANON_KEY || '').trim()
-        };
-      } catch {
-        return { url: DEFAULT_SUPABASE_URL, key: DEFAULT_SUPABASE_ANON_KEY };
+    function setAuthMode(mode) {
+      authMode = mode;
+      const isReg = mode === 'register';
+      document.getElementById('tab-login').classList.toggle('active', !isReg);
+      document.getElementById('tab-register').classList.toggle('active', isReg);
+      document.getElementById('auth-submit-btn').textContent = isReg ? 'Создать аккаунт' : 'Войти';
+      document.getElementById('auth-password').setAttribute('autocomplete', isReg ? 'new-password' : 'current-password');
+      clearAuthStatus();
+    }
+
+    function showAuthStatus(text, type = 'info') {
+      const box = document.getElementById('auth-status');
+      box.textContent = text;
+      box.className = `status-box show ${type}`;
+    }
+
+    function clearAuthStatus() {
+      const box = document.getElementById('auth-status');
+      box.textContent = '';
+      box.className = 'status-box';
+    }
+
+    function applySessionUI(user) {
+      currentUser = user || null;
+      const authScreen = document.getElementById('auth-screen');
+      const appScreen = document.getElementById('app-screen');
+
+      if (currentUser) {
+        authScreen.style.display = 'none';
+        appScreen.classList.add('active');
+        document.getElementById('sync-status').textContent = currentUser.email || 'Аккаунт активен';
+        renderRecipes();
+        renderCalendar();
+        renderPantry();
+        renderShop();
+      } else {
+        appScreen.classList.remove('active');
+        authScreen.style.display = 'flex';
       }
     }
 
     async function initSupabase() {
-      const cfg = getSupabaseConfig();
-      document.getElementById('sb-url').value = cfg.url;
-      document.getElementById('sb-key').value = cfg.key;
-
-      if (!cfg.url || !cfg.key || !window.supabase) {
-        sbClient = null;
-        currentUser = null;
-        updateSyncUI('Локальный режим · укажите ключи Supabase в «Аккаунт»');
+      if (!window.supabase) {
+        showAuthStatus('Не удалось загрузить библиотеку авторизации. Проверьте подключение к интернету.', 'err');
         return;
       }
 
-      sbClient = window.supabase.createClient(cfg.url, cfg.key);
-      const { data } = await sbClient.auth.getSession();
-      currentUser = data?.session?.user || null;
-      updateAuthModalUI();
+      sbClient = window.supabase.createClient(DEFAULT_SUPABASE_URL, DEFAULT_SUPABASE_ANON_KEY, {
+        auth: {
+          persistSession: true,
+          autoRefreshToken: true,
+          detectSessionInUrl: true
+        }
+      });
 
-      if (currentUser) {
-        updateSyncUI(`Облако подключено · ${currentUser.email}`);
-        await pullFromCloud(false);
-      } else {
-        updateSyncUI('Supabase готов · войдите в аккаунт для синхронизации');
+      const { data, error } = await sbClient.auth.getSession();
+      if (error) {
+        showAuthStatus('Ошибка сессии: ' + error.message, 'err');
       }
 
-      sbClient.auth.onAuthStateChange(async (_event, session) => {
-        currentUser = session?.user || null;
-        updateAuthModalUI();
-        if (currentUser) {
-          updateSyncUI(`Облако подключено · ${currentUser.email}`);
+      applySessionUI(data?.session?.user || null);
+      if (currentUser) {
+        await pullFromCloud(false);
+      }
+
+      sbClient.auth.onAuthStateChange(async (event, session) => {
+        const nextUser = session?.user || null;
+        const hadUser = !!currentUser;
+        applySessionUI(nextUser);
+
+        if (nextUser && !hadUser) {
           await pullFromCloud(false);
-        } else {
-          updateSyncUI('Вы вышли из облачного аккаунта');
         }
       });
     }
 
-    function saveSupabaseConfig() {
-      const url = document.getElementById('sb-url').value.trim();
-      const key = document.getElementById('sb-key').value.trim();
-      localStorage.setItem(SB_CFG_KEY, JSON.stringify({ url, key }));
-      setCloudMsg('Ключи сохранены. Переподключаем...');
-      initSupabase();
-    }
+    async function handleAuthSubmit(event) {
+      event.preventDefault();
+      if (!sbClient) return showAuthStatus('Клиент авторизации не готов.', 'err');
 
-    function openCloudModal() {
-      updateAuthModalUI();
-      document.getElementById('cloud-modal').classList.add('open');
-    }
+      const email = document.getElementById('auth-email').value.trim();
+      const password = document.getElementById('auth-password').value;
+      const btn = document.getElementById('auth-submit-btn');
 
-    function closeCloudModal() {
-      document.getElementById('cloud-modal').classList.remove('open');
-    }
+      if (!email || !password) {
+        return showAuthStatus('Введите почту и пароль.', 'err');
+      }
 
-    function updateAuthModalUI() {
-      const loggedOut = document.getElementById('auth-logged-out');
-      const loggedIn = document.getElementById('auth-logged-in');
-      const emailEl = document.getElementById('auth-user-email');
-      if (currentUser) {
-        loggedOut.style.display = 'none';
-        loggedIn.style.display = 'block';
-        emailEl.textContent = currentUser.email || currentUser.id;
-      } else {
-        loggedOut.style.display = 'block';
-        loggedIn.style.display = 'none';
+      btn.disabled = true;
+      showAuthStatus(authMode === 'register' ? 'Создаём аккаунт...' : 'Выполняем вход...', 'info');
+
+      try {
+        if (authMode === 'register') {
+          const { data, error } = await sbClient.auth.signUp({ email, password });
+          if (error) throw error;
+
+          if (data?.session?.user) {
+            showAuthStatus('Аккаунт создан, выполняется вход...', 'ok');
+          } else {
+            showAuthStatus('Регистрация отправлена. Проверьте почту для подтверждения аккаунта (или отключите Confirm email в настройках Supabase).', 'ok');
+          }
+        } else {
+          const { data, error } = await sbClient.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+
+          if (data?.user) {
+            applySessionUI(data.user);
+            await pullFromCloud(false);
+          }
+        }
+      } catch (err) {
+        const msg = err?.message || 'Не удалось выполнить запрос';
+        if (msg.toLowerCase().includes('invalid login credentials')) {
+          showAuthStatus('Неверный email или пароль.', 'err');
+        } else if (msg.toLowerCase().includes('email not confirmed')) {
+          showAuthStatus('Подтвердите адрес электронной почты по ссылке из письма.', 'err');
+        } else {
+          showAuthStatus('Ошибка: ' + msg, 'err');
+        }
+      } finally {
+        btn.disabled = false;
       }
     }
 
-    function setCloudMsg(txt) {
-      document.getElementById('cloud-msg').textContent = txt;
-    }
-
-    function updateSyncUI(txt) {
-      document.getElementById('sync-status').textContent = txt;
-    }
-
-    async function signInWithPassword() {
-      if (!sbClient) return setCloudMsg('Сначала сохраните URL и Anon Key.');
+    async function handleMagicLink() {
+      if (!sbClient) return showAuthStatus('Клиент авторизации не готов.', 'err');
       const email = document.getElementById('auth-email').value.trim();
-      const password = document.getElementById('auth-password').value;
-      const { error } = await sbClient.auth.signInWithPassword({ email, password });
-      setCloudMsg(error ? 'Ошибка входа: ' + error.message : 'Вход выполнен.');
-    }
+      if (!email) {
+        return showAuthStatus('Сначала введите адрес электронной почты.', 'err');
+      }
 
-    async function signUpWithPassword() {
-      if (!sbClient) return setCloudMsg('Сначала сохраните URL и Anon Key.');
-      const email = document.getElementById('auth-email').value.trim();
-      const password = document.getElementById('auth-password').value;
-      const { error } = await sbClient.auth.signUp({ email, password });
-      setCloudMsg(error ? 'Ошибка регистрации: ' + error.message : 'Аккаунт создан. Проверьте почту при необходимости.');
-    }
-
-    async function sendMagicLink() {
-      if (!sbClient) return setCloudMsg('Сначала сохраните URL и Anon Key.');
-      const email = document.getElementById('auth-email').value.trim();
+      showAuthStatus('Отправляем ссылку для входа...', 'info');
       const { error } = await sbClient.auth.signInWithOtp({
         email,
-        options: { emailRedirectTo: window.location.href }
+        options: {
+          emailRedirectTo: window.location.origin + window.location.pathname
+        }
       });
-      setCloudMsg(error ? 'Ошибка: ' + error.message : 'Ссылка для входа отправлена на почту.');
+
+      if (error) {
+        showAuthStatus('Ошибка отправки ссылки: ' + error.message, 'err');
+      } else {
+        showAuthStatus('Ссылка для входа отправлена на ' + email + '. Проверьте входящие и папку «Спам».', 'ok');
+      }
     }
 
-    async function signOutCloud() {
-      if (!sbClient) return;
-      await sbClient.auth.signOut();
-      setCloudMsg('Вы вышли из аккаунта.');
+    async function signOutAccount() {
+      closeCookMode();
+      closeDetailModal();
+      closeRecipeModal();
+      if (sbClient) {
+        await sbClient.auth.signOut();
+      }
+      applySessionUI(null);
+      clearAuthStatus();
     }
 
+    // --- ОБЛАКО SUPABASE ---
     async function pullFromCloud(notify = true) {
       if (!sbClient || !currentUser) return;
-      updateSyncUI('Синхронизация с облаком...');
+      const statusEl = document.getElementById('sync-status');
+      statusEl.textContent = 'Синхронизация...';
+
       try {
         const [recRes, planRes, panRes, shopRes] = await Promise.all([
           sbClient.from('recipes').select('*').order('updated_at', { ascending: false }),
@@ -797,7 +878,7 @@
         if (panRes.error) throw panRes.error;
         if (shopRes.error) throw shopRes.error;
 
-        if (recRes.data.length) {
+        if (recRes.data && recRes.data.length) {
           state.recipes = recRes.data.map(r => ({
             id: r.id,
             title: r.title,
@@ -816,7 +897,7 @@
           recipeId: p.recipe_id
         }));
 
-        if (panRes.data.length) {
+        if (panRes.data && panRes.data.length) {
           state.pantry = panRes.data.map(p => p.name);
         }
 
@@ -836,75 +917,10 @@
         renderCalendar();
         renderPantry();
         renderShop();
-        updateSyncUI(`Синхронизировано · ${currentUser.email}`);
-        if (notify) setCloudMsg('Данные загружены из Supabase.');
+        statusEl.textContent = currentUser.email || 'Синхронизировано';
       } catch (e) {
-        updateSyncUI('Ошибка синхронизации');
-        if (notify) setCloudMsg('Ошибка загрузки: ' + e.message);
-      }
-    }
-
-    async function pushAllToCloud() {
-      if (!sbClient || !currentUser) return setCloudMsg('Войдите в аккаунт Supabase.');
-      updateSyncUI('Выгрузка в облако...');
-      try {
-        const uid = currentUser.id;
-
-        if (state.recipes.length) {
-          const rows = state.recipes.map(r => ({
-            id: r.id,
-            user_id: uid,
-            title: r.title,
-            category: r.category,
-            servings: r.servings,
-            ingredients: r.ingredients,
-            steps: r.steps,
-            updated_at: new Date().toISOString()
-          }));
-          const { error } = await sbClient.from('recipes').upsert(rows, { onConflict: 'id' });
-          if (error) throw error;
-        }
-
-        if (state.plans.length) {
-          const rows = state.plans.map(p => ({
-            id: p.id,
-            user_id: uid,
-            plan_date: p.date,
-            meal: p.meal,
-            servings: p.servings,
-            recipe_id: p.recipeId,
-            updated_at: new Date().toISOString()
-          }));
-          const { error } = await sbClient.from('meal_plans').upsert(rows, { onConflict: 'id' });
-          if (error) throw error;
-        }
-
-        if (state.pantry.length) {
-          const rows = state.pantry.map(name => ({ user_id: uid, name }));
-          const { error } = await sbClient.from('pantry_items').upsert(rows, { onConflict: 'user_id,name' });
-          if (error) throw error;
-        }
-
-        const shopEntries = Object.entries(state.shopStates);
-        if (shopEntries.length) {
-          const rows = shopEntries.map(([item_key, item]) => ({
-            item_key,
-            user_id: uid,
-            name: item.name,
-            qty: item.qty || '',
-            status: item.status || 'buy',
-            checked: !!item.checked,
-            updated_at: new Date().toISOString()
-          }));
-          const { error } = await sbClient.from('shop_items').upsert(rows, { onConflict: 'item_key' });
-          if (error) throw error;
-        }
-
-        updateSyncUI(`Облако актуально · ${currentUser.email}`);
-        setCloudMsg('Все локальные данные выгружены в Supabase.');
-      } catch (e) {
-        updateSyncUI('Ошибка выгрузки');
-        setCloudMsg('Ошибка выгрузки: ' + e.message);
+        statusEl.textContent = currentUser.email || 'Офлайн-кэш';
+        if (notify) alert('Ошибка синхронизации: ' + e.message);
       }
     }
 
@@ -1315,6 +1331,7 @@
 
     // --- СОЗДАНИЕ / РЕДАКТИРОВАНИЕ ---
     function openRecipeModal(id = null, prefill = null) {
+      if (!currentUser) return;
       const modal = document.getElementById('edit-modal');
       const stepsContainer = document.getElementById('edit-steps-container');
       stepsContainer.innerHTML = '';
@@ -1778,10 +1795,6 @@
         .replace(/"/g, '&quot;');
     }
 
-    renderRecipes();
-    renderCalendar();
-    renderPantry();
-    renderShop();
     initSupabase();
   </script>
 </body>
