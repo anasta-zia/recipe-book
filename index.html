@@ -95,13 +95,46 @@
       flex-shrink: 0;
     }
 
+    .btn-google {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 0.94rem;
+      font-weight: 600;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+
+    .auth-divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--muted);
+      font-size: 0.78rem;
+      margin: 16px 0;
+    }
+
+    .auth-divider::before,
+    .auth-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
     .auth-tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
       background: var(--surface-2);
       padding: 4px;
       border-radius: 12px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       gap: 4px;
     }
 
@@ -417,9 +450,21 @@
         <div class="auth-logo">🍳</div>
         <div>
           <h1 style="font-size:1.3rem;">Рецептурник</h1>
-          <div class="hint" style="margin:0;">Войдите или создайте аккаунт для доступа к рецептам</div>
+          <div class="hint" style="margin:0;">Войдите или создайте аккаунт для синхронизации</div>
         </div>
       </div>
+
+      <button id="google-auth-btn" type="button" class="btn-google" onclick="signInWithGoogle()">
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="#4285F4" d="M23.49 12.27c0-.78-.07-1.54-.2-2.27H12v4.51h6.47c-.28 1.5-1.12 2.77-2.38 3.62v3.01h3.85c2.25-2.07 3.55-5.12 3.55-8.87z"/>
+          <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.94-2.91l-3.85-3.01c-1.07.72-2.44 1.15-4.09 1.15-3.14 0-5.8-2.12-6.75-4.97H1.27v3.1C3.25 21.3 7.31 24 12 24z"/>
+          <path fill="#FBBC05" d="M5.25 14.26A7.2 7.2 0 0 1 4.87 12c0-.78.14-1.54.38-2.26V6.64H1.27A11.98 11.98 0 0 0 0 12c0 1.94.46 3.77 1.27 5.36l3.98-3.1z"/>
+          <path fill="#EA4335" d="M12 4.77c1.76 0 3.34.61 4.59 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0 7.31 0 3.25 2.7 1.27 6.64l3.98 3.1c.95-2.85 3.61-4.97 6.75-4.97z"/>
+        </svg>
+        <span>Продолжить через Google</span>
+      </button>
+
+      <div class="auth-divider">или через email и пароль</div>
 
       <div class="auth-tabs">
         <button id="tab-login" type="button" class="auth-tab active" onclick="setAuthMode('login')">Вход</button>
@@ -437,10 +482,6 @@
         </div>
         <button id="auth-submit-btn" type="submit" class="btn-primary" style="width:100%;">Войти</button>
       </form>
-
-      <button type="button" class="btn-secondary btn-sm" style="width:100%; margin-top:10px;" onclick="handleMagicLink()">
-        Войти по ссылке на почту (без пароля)
-      </button>
 
       <div id="auth-status" class="status-box" role="status"></div>
     </div>
@@ -641,7 +682,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'recipe_pwa_state_v4';
+    const STORAGE_KEY = 'recipe_pwa_state_v5';
     const DEFAULT_SUPABASE_URL = 'https://yxdgdssfhbqttcqwutwn.supabase.co';
     const DEFAULT_SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inl4ZGdkc3NmaGJxdHRjcXd1dHduIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY3MDk4NzksImV4cCI6MjExMjI4NTg3OX0.MZHmQ8V4soX7eUPmBfq44UFrXkLDz9RZ_rSqnVt4gp4';
 
@@ -732,7 +773,7 @@
       if (currentUser) {
         authScreen.style.display = 'none';
         appScreen.classList.add('active');
-        document.getElementById('sync-status').textContent = currentUser.email || 'Аккаунт активен';
+        document.getElementById('sync-status').textContent = currentUser.email || 'Аккаунт Google';
         renderRecipes();
         renderCalendar();
         renderPantry();
@@ -767,7 +808,7 @@
         await pullFromCloud(false);
       }
 
-      sbClient.auth.onAuthStateChange(async (event, session) => {
+      sbClient.auth.onAuthStateChange(async (_event, session) => {
         const nextUser = session?.user || null;
         const hadUser = !!currentUser;
         applySessionUI(nextUser);
@@ -776,6 +817,27 @@
           await pullFromCloud(false);
         }
       });
+    }
+
+    async function signInWithGoogle() {
+      if (!sbClient) return showAuthStatus('Клиент авторизации не готов.', 'err');
+
+      const btn = document.getElementById('google-auth-btn');
+      btn.disabled = true;
+      showAuthStatus('Переходим на вход через Google...', 'info');
+
+      const redirectUrl = window.location.origin + window.location.pathname;
+      const { error } = await sbClient.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: redirectUrl
+        }
+      });
+
+      if (error) {
+        btn.disabled = false;
+        showAuthStatus('Ошибка входа через Google: ' + error.message, 'err');
+      }
     }
 
     async function handleAuthSubmit(event) {
@@ -801,7 +863,7 @@
           if (data?.session?.user) {
             showAuthStatus('Аккаунт создан, выполняется вход...', 'ok');
           } else {
-            showAuthStatus('Регистрация отправлена. Проверьте почту для подтверждения аккаунта (или отключите Confirm email в настройках Supabase).', 'ok');
+            showAuthStatus('Аккаунт создан. Если включено Confirm email в Supabase — отключите его или подтвердите почту.', 'info');
           }
         } else {
           const { data, error } = await sbClient.auth.signInWithPassword({ email, password });
@@ -817,34 +879,12 @@
         if (msg.toLowerCase().includes('invalid login credentials')) {
           showAuthStatus('Неверный email или пароль.', 'err');
         } else if (msg.toLowerCase().includes('email not confirmed')) {
-          showAuthStatus('Подтвердите адрес электронной почты по ссылке из письма.', 'err');
+          showAuthStatus('Почта не подтверждена. Отключите Confirm email в настройках Supabase или войдите через Google.', 'err');
         } else {
           showAuthStatus('Ошибка: ' + msg, 'err');
         }
       } finally {
         btn.disabled = false;
-      }
-    }
-
-    async function handleMagicLink() {
-      if (!sbClient) return showAuthStatus('Клиент авторизации не готов.', 'err');
-      const email = document.getElementById('auth-email').value.trim();
-      if (!email) {
-        return showAuthStatus('Сначала введите адрес электронной почты.', 'err');
-      }
-
-      showAuthStatus('Отправляем ссылку для входа...', 'info');
-      const { error } = await sbClient.auth.signInWithOtp({
-        email,
-        options: {
-          emailRedirectTo: window.location.origin + window.location.pathname
-        }
-      });
-
-      if (error) {
-        showAuthStatus('Ошибка отправки ссылки: ' + error.message, 'err');
-      } else {
-        showAuthStatus('Ссылка для входа отправлена на ' + email + '. Проверьте входящие и папку «Спам».', 'ok');
       }
     }
 
